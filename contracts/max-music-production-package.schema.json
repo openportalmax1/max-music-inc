@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://maxmusic.example/contracts/production-package-1.0.schema.json",
+  "$id": "urn:max-music:contracts:production-package:1.0",
   "title": "MAX Music Production Interchange Package",
   "type": "object",
   "additionalProperties": false,
@@ -207,7 +207,84 @@
           "type": "integer",
           "minimum": 1
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mediaType": {
+                "const": "audio"
+              }
+            },
+            "required": [
+              "mediaType"
+            ]
+          },
+          "then": {
+            "required": [
+              "channels",
+              "sampleRate",
+              "bitDepth",
+              "durationMs"
+            ],
+            "properties": {
+              "format": {
+                "enum": [
+                  "wav",
+                  "bwf",
+                  "aiff",
+                  "aif",
+                  "flac"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mediaType": {
+                "const": "midi"
+              }
+            },
+            "required": [
+              "mediaType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "mid",
+                  "midi"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mediaType": {
+                "const": "session"
+              }
+            },
+            "required": [
+              "mediaType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "aaf",
+                  "omf"
+                ]
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }
