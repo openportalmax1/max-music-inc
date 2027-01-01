@@ -28,6 +28,12 @@ jobs:
         with:
           node-version: 24
 
+      - name: Install deterministic media encoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+
       - name: Run automated tests
         run: npm test -- --test-concurrency=2
 
