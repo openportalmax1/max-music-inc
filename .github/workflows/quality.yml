@@ -1,0 +1,39 @@
+name: MAX MUSIC quality gates
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: max-music-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Node 24 tests and canonical platform build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run automated tests
+        run: npm test -- --test-concurrency=2
+
+      - name: Build canonical platform assets
+        run: npm run build
+
+      - name: Verify generated asset manifest
+        run: |
+          node --input-type=module -e "import {readFileSync,existsSync} from 'node:fs'; const p='.platform-build/manifest.json'; if(!existsSync(p)) throw new Error('Missing platform manifest'); const m=JSON.parse(readFileSync(p,'utf8')); if(Object.keys(m).length!==18) throw new Error('Unexpected canonical asset count: '+Object.keys(m).length); for(const [name,row] of Object.entries(m)){if(!row.sha256 || !Number.isInteger(row.bytes) || row.bytes<=0) throw new Error('Invalid asset manifest row: '+name);} console.log('Verified',Object.keys(m).length,'canonical assets');"
