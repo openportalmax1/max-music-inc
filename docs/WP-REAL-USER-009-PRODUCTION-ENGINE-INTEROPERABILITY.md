@@ -141,7 +141,7 @@ Do not select a vendor solely by market share. Run a producer workflow study and
 | Provider-neutral interchange contract | Specified |
 | JSON Schema v1 | Added |
 | Metadata validator | Added |
-| Unit tests | Added; execution pending |
+| Unit tests | Added; execution pending |\n| Node 24 GitHub Actions validation workflow | Added; no workflow run is visible yet |
 | Existing Studio workflow boundary | Mapped |
 | BEEMAX/ICV/ICVS responsibility split | Specified |
 | External DAW connector | Not implemented |
