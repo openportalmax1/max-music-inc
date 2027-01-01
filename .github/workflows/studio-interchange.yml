@@ -1,0 +1,33 @@
+name: Studio Interchange Contract
+
+on:
+  pull_request:
+    paths:
+      - "src/studio/interchange.js"
+      - "contracts/max-music-production-package.schema.json"
+      - "test/studio-interchange.test.js"
+      - ".github/workflows/studio-interchange.yml"
+  push:
+    branches:
+      - "feat/wp009-production-interchange-contract"
+    paths:
+      - "src/studio/interchange.js"
+      - "contracts/max-music-production-package.schema.json"
+      - "test/studio-interchange.test.js"
+      - ".github/workflows/studio-interchange.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate production package schema JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('contracts/max-music-production-package.schema.json', 'utf8'))"
+      - name: Run repository tests
+        run: npm test
