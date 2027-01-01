@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:max-music:contracts:production-package:1.0",
+  "title": "MAX Music Production Interchange Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packageId",
+    "projectId",
+    "projectRevision",
+    "adapter",
+    "session",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "max-music.production-package/1.0"
+    },
+    "packageId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "projectId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "projectRevision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendor",
+        "product",
+        "version"
+      ],
+      "properties": {
+        "vendor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "product": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sampleRate",
+        "bitDepth"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "sampleRate": {
+          "enum": [
+            44100,
+            48000,
+            88200,
+            96000,
+            176400,
+            192000
+          ]
+        },
+        "bitDepth": {
+          "enum": [
+            16,
+            24,
+            32
+          ]
+        },
+        "tempoBpm": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        },
+        "timeSignature": {
+          "type": "string",
+          "pattern": "^([1-9]|[1-9][0-9])/(2|4|8|16|32)$"
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5000,
+      "items": {
+        "$ref": "#/$defs/asset"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "createdBy",
+        "createdAt"
+      ],
+      "properties": {
+        "createdBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assetId",
+        "mediaType",
+        "role",
+        "format",
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "mediaType": {
+          "enum": [
+            "audio",
+            "midi",
+            "session"
+          ]
+        },
+        "role": {
+          "enum": [
+            "source",
+            "take",
+            "stem",
+            "mix",
+            "master",
+            "reference"
+          ]
+        },
+        "format": {
+          "type": "string",
+          "pattern": "^[a-z0-9]{2,8}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|[/\\\\])\\.\\.?[/\\\\]).+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels": {
+          "enum": [
+            1,
+            2,
+            4,
+            6,
+            8
+          ]
+        },
+        "sampleRate": {
+          "enum": [
+            44100,
+            48000,
+            88200,
+            96000,
+            176400,
+            192000
+          ]
+        },
+        "bitDepth": {
+          "enum": [
+            16,
+            24,
+            32
+          ]
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mediaType": {
+                "const": "audio"
+              }
+            },
+            "required": [
+              "mediaType"
+            ]
+          },
+          "then": {
+            "required": [
+              "channels",
+              "sampleRate",
+              "bitDepth",
+              "durationMs"
+            ],
+            "properties": {
+              "format": {
+                "enum": [
+                  "wav",
+                  "bwf",
+                  "aiff",
+                  "aif",
+                  "flac"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mediaType": {
+                "const": "midi"
+              }
+            },
+            "required": [
+              "mediaType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "mid",
+                  "midi"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mediaType": {
+                "const": "session"
+              }
+            },
+            "required": [
+              "mediaType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "enum": [
+                  "aaf",
+                  "omf"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
